@@ -7,8 +7,8 @@ Navodila za igralce brez tehničnega znanja so v uporabniškem priročniku (`doc
 | Vloga | Ime |
 |---|---|
 | Razvijalec AI rešitve | _Nace Gantar_ |
-| Razvijalec vmesnika | _Žiga Korez_ |
-| Skrbnik dokumentacije in testiranja | _Nejc Košenina_ |
+| Razvijalec vmesnika | _Nejc Košenina_ |
+| Skrbnik dokumentacije in testiranja | _Žiga Korez_ |
 | Mentor | _Prof. Matic Holobar_ |
 
 ## Hiter zagon (razvojno okolje)
