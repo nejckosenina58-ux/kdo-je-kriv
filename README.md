@@ -1,7 +1,7 @@
 # Kdo je kriv? – detektivska igra z AI osumljenci
 
 Šolski projekt (6 tednov). Igralec zasliši štiri osumljence, ki jih igra jezikovni model, zbira dokaze in obtoži krivca.
-Navodila za igralce brez tehničnega znanja so v uporabniškem priročniku (`docs/prirocnik.pdf`, nastaja). Ta README je namenjen razvijalcem.
+Navodila za igralce brez tehničnega znanja so v uporabniškem priročniku ([`docs/prirocnik.pdf`](docs/prirocnik.pdf)). Ta README je namenjen razvijalcem.
 
 ## Ekipa
 | Vloga | Ime |
@@ -41,9 +41,32 @@ igra/stanje.py       stanje igre: beležka, pokazani dokazi, odklepanje skrivnos
 igra/prompti.py      sestavi navodila (system prompt) samo iz podatkov ene osebe
 igra/ai.py           klic Gemini / Grok (OpenAI-združljiv API) ali Claude API, strukturiran JSON odgovor, obravnava napak
 templates/index.html spletni vmesnik (HTML + JS, brez knjižnic)
-docs/                specifikacija, priročnik, skice
+docs/                specifikacija, priročnik (PDF in HTML vir), skice, zaslonski posnetki, povzetek AI, predstavitev
 porocila/            dnevna in tedenska poročila, dnevnik uporabe AI
-testi/               testni primeri in rezultati testiranja z uporabniki
+testi/               samodejni testi (test_igra.py), testni primeri, testiranje z uporabniki
+.github/             predloge za Issues in pull requeste
+```
+
+## Testiranje
+```bash
+pip install pytest
+python -m pytest testi -v
+```
+Samodejni testi (`testi/test_igra.py`) preverijo logiko igre, preverjanje primerov od AI, obravnavo napak AI in odstranjevanje osebnih podatkov. Klic AI je v testih zamenjan z lažnim, zato ne potrebujejo ključa ali interneta. Ročni testni primeri z rezultati so v `testi/testni-primeri.md`, testiranje z uporabniki v `testi/testiranje-z-uporabniki.md`. Napake beležimo v GitHub Issues (predloga *Napaka*).
+
+## Dokumentacija
+| Dokument | Pot |
+|---|---|
+| Specifikacija (1 stran) | `docs/specifikacija.md` |
+| Skice vmesnika in potek igre | `docs/skice/wireframe.md` |
+| Uporabniški priročnik | `docs/prirocnik.pdf` (vir: `docs/prirocnik.html`) |
+| Kje je AI delovala dobro in kje se je motila | `docs/ai-povzetek.md` |
+| Načrt predstavitve | `docs/predstavitev.md` |
+| Dnevna in tedenska poročila, dnevnik uporabe AI | `porocila/` |
+
+PDF priročnika ponovno ustvarite z Chromom (ali v brskalniku: Natisni → Shrani kot PDF):
+```bash
+chrome --headless --no-pdf-header-footer --print-to-pdf=docs/prirocnik.pdf docs/prirocnik.html
 ```
 
 ## Kako deluje AI del

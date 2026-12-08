@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<title>Kdo je kriv? – uporabniški priročnik</title>
+<!-- Vir priročnika. PDF ustvarite z: chrome --headless --print-to-pdf=docs/prirocnik.pdf docs/prirocnik.html
+     (ali v brskalniku: Natisni → Shrani kot PDF). -->
+<style>
+  @page { size: A4; margin: 22mm 20mm 20mm 20mm; }
+  body { font: 11.5pt/1.55 Georgia, "Times New Roman", serif; color: #222; }
+  h1, h2, h3 { font-family: "Segoe UI", system-ui, sans-serif; color: #7a5410; }
+  h2 { font-size: 18pt; border-bottom: 2px solid #d9a441; padding-bottom: 4px; margin-top: 0; break-before: page; }
+  h3 { font-size: 13pt; margin: 18px 0 6px; }
+  figure { margin: 12px 0 16px; break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid #bbb; border-radius: 4px; }
+  figcaption { font: 9.5pt "Segoe UI", sans-serif; color: #555; margin-top: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 10.5pt; margin: 8px 0; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; vertical-align: top; text-align: left; }
+  th { background: #f4ead6; font-family: "Segoe UI", sans-serif; }
+  .okvir { background: #fff6e3; border-left: 4px solid #d9a441; padding: 8px 12px; margin: 10px 0; }
+  .pozor { background: #fbe9e5; border-left: 4px solid #c8553d; padding: 8px 12px; margin: 10px 0; }
+  ol li, ul li { margin-bottom: 4px; }
+  kbd { font: 10pt monospace; background: #eee; border: 1px solid #ccc; border-radius: 3px; padding: 0 4px; }
+  /* naslovnica */
+  .naslovnica { height: 245mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .naslovnica h1 { font-size: 40pt; margin: 0; color: #b07a17; }
+  .naslovnica .pod { font: 15pt "Segoe UI", sans-serif; color: #555; margin: 8px 0 40px; }
+  .naslovnica img { width: 80%; margin: 0 auto 40px; border: 1px solid #bbb; }
+  .naslovnica table { width: 70%; margin: 0 auto; font-size: 11pt; }
+  .naslovnica td { border: 0; padding: 3px 8px; }
+  .naslovnica td:first-child { text-align: right; color: #777; width: 40%; }
+</style>
+</head>
+<body>
+
+<!-- 1. NASLOVNICA -->
+<section class="naslovnica">
+  <h1>Kdo je kriv?</h1>
+  <div class="pod">Detektivska igra z osumljenci, ki jih igra umetna inteligenca<br>Uporabniški priročnik</div>
+  <img src="slike/01-zacetek.png" alt="Začetni zaslon igre">
+  <table>
+    <tr><td>Avtorji:</td><td>Nace Gantar, Nejc Košenina, Žiga Korez</td></tr>
+    <tr><td>Razred:</td><td>4. ___</td></tr>
+    <tr><td>Mentor:</td><td>prof. Matic Holobar</td></tr>
+    <tr><td>Datum:</td><td>december 2026</td></tr>
+  </table>
+</section>
+
+<!-- 2. KAJ JE IZDELEK -->
+<h2>1. Kaj je »Kdo je kriv?« in komu je namenjen</h2>
+<p><b>Kdo je kriv?</b> je detektivska igra, ki jo igrate v spletnem brskalniku. Postanete detektiv, ki mora rešiti skrivnost. V klasičnem primeru je iz šolske zbornice izginila ovojnica z maturitetnimi nalogami. Pred vami so štirje osumljenci. Vsakega lahko zaslišite tako, da mu napišete vprašanje, on pa vam odgovori kot resnična oseba.</p>
+<p>Osumljence igra <b>umetna inteligenca (AI)</b>. Vsak ima svoj značaj, svojo zgodbo in nekaj, kar prikriva. Kar izveste, se zapiše v <b>beležko z dokazi</b>. Dokaze lahko pokažete drugim osumljencem. Ko pokažete prave dokaze, se oseba zlomi in prizna. Na koncu obtožite tistega, za katerega mislite, da je kriv. Imate samo en poskus.</p>
+<p>Igra je namenjena <b>dijakom, učiteljem in obiskovalcem informativnega dne</b>. Ena igra traja 10 do 20 minut. Tehničnega znanja ne potrebujete, znati morate le pisati v slovenščini.</p>
+
+<!-- 3. KAJ POTREBUJETE -->
+<h2>2. Kaj potrebujete</h2>
+<h3>Če igrate na spletu (priporočeno)</h3>
+<ul>
+  <li><b>Računalnik, tablico ali telefon</b> s sodobnim brskalnikom (Chrome, Edge, Firefox ali Safari).</li>
+  <li><b>Internetno povezavo.</b> Vsako vprašanje se pošlje AI storitvi, zato brez interneta igra ne deluje.</li>
+  <li><b>Spletni naslov igre:</b> <code>https://kdo-je-kriv.onrender.com/</code></li>
+</ul>
+<p>Namestiti ne potrebujete ničesar.</p>
+<h3>Če igro zaženete na svojem računalniku</h3>
+<p>To je potrebno le, če igro postavljate na informativnem dnevu ali v učilnici brez spletnega naslova.</p>
+<ul>
+  <li>Računalnik z Windows, macOS ali Linux.</li>
+  <li>Program <b>Python</b> (različica 3.10 ali novejša), brezplačno na <code>python.org</code>.</li>
+  <li>Mapo z igro (prenesete jo z GitHuba, glejte naslednje poglavje).</li>
+  <li><b>Ključ za AI</b> (Google Gemini), ki vam ga da skrbnik igre ali ga brezplačno ustvarite na <code>aistudio.google.com/apikey</code>.</li>
+  <li>Internetno povezavo.</li>
+</ul>
+
+<!-- 4. NAMESTITEV IN ZAGON -->
+<h2>3. Namestitev in zagon</h2>
+<h3>A) Igranje na spletu</h3>
+<ol>
+  <li>Odprite brskalnik.</li>
+  <li>V vrstico za naslov vpišite <code>https://kdo-je-kriv.onrender.com/</code> in pritisnite <kbd>Enter</kbd>.</li>
+  <li>Počakajte, da se igra naloži. Če stran dlje časa ni bila odprta, se lahko prvič nalaga do ene minute.</li>
+  <li>Ko na levi vidite štiri osumljence, lahko začnete.</li>
+</ol>
+<h3>B) Zagon na svojem računalniku</h3>
+<ol>
+  <li>Na strani <code>github.com/nejckosenina58-ux/kdo-je-kriv</code> kliknite zeleni gumb <b>Code</b> in nato <b>Download ZIP</b>. Datoteko razširite, na primer na Namizje.</li>
+  <li>Namestite Python s strani <code>python.org</code>. Med namestitvijo obkljukajte <b>Add Python to PATH</b>.</li>
+  <li>Odprite mapo z igro. V vrstico z imenom mape v Raziskovalcu napišite <code>cmd</code> in pritisnite <kbd>Enter</kbd>. Odpre se črno okno (ukazni poziv).</li>
+  <li>Vpišite ta ukaz in pritisnite <kbd>Enter</kbd>. Ukaz namesti vse, kar igra potrebuje, kar traja minuto ali dve:<br><code>pip install -r requirements.txt</code></li>
+  <li>V mapi naredite kopijo datoteke <code>.env.example</code> in jo preimenujte v <code>.env</code>. Odprite jo z Beležnico in namesto <code>vas-kljuc-tukaj</code> prilepite ključ za AI. Shranite.</li>
+  <li>V črno okno vpišite <code>python app.py</code> in pritisnite <kbd>Enter</kbd>.</li>
+  <li>V brskalniku odprite <code>http://localhost:5000</code>.</li>
+  <li>Ko končate, zaprite črno okno. Igra se ustavi.</li>
+</ol>
+<div class="pozor"><b>Ključa za AI nikomur ne pošiljajte</b> in ga ne objavljajte. Datoteke <code>.env</code> ne nalagajte na splet.</div>
+
+<!-- 5. UPORABA -->
+<h2>4. Uporaba po korakih</h2>
+<h3>Korak 1: preberite uvod</h3>
+<p>Na sredini zaslona je opis primera: kaj se je zgodilo in kaj je vaša naloga. Na levi so osumljenci, na desni je beležka z dokazi, ki je na začetku prazna. Na vrhu je opozorilo, da se AI lahko moti.</p>
+<figure><img src="slike/01-zacetek.png" alt=""><figcaption>Slika 1: Začetni zaslon. Levo osumljenci, na sredini uvod v primer, desno beležka z dokazi.</figcaption></figure>
+<p>Gumbi na vrhu:</p>
+<table>
+  <tr><th>Gumb</th><th>Kaj naredi</th></tr>
+  <tr><td><b>Nov primer</b></td><td>AI si izmisli čisto nov primer z drugimi osumljenci in drugim krajem. Pripravljanje traja do ene minute.</td></tr>
+  <tr><td><b>Klasični primer</b></td><td>Začne vedno enak primer »Izginula ovojnica«. Ta je primeren za prvo igro.</td></tr>
+  <tr><td><b>Obtoži</b></td><td>Odpre okno, v katerem izberete krivca. Igra se nato konča.</td></tr>
+</table>
+
+<h3>Korak 2: izberite osumljenca</h3>
+<p>Na levi kliknite osumljenca. Njegovo ime se obarva, v polju spodaj pa lahko pišete vprašanja.</p>
+<figure><img src="slike/02-izbran-osumljenec.png" alt=""><figcaption>Slika 2: Izbran je osumljenec Tim Zupan. Spodaj je polje za vprašanje.</figcaption></figure>
+
+<h3>Korak 3: postavite vprašanje</h3>
+<p>Napišite vprašanje, na primer <i>»Kje si bil ob pol dveh?«</i>, in kliknite <b>Vprašaj</b> (ali pritisnite <kbd>Enter</kbd>). Osumljenec po nekaj sekundah odgovori. Če pove nekaj pomembnega, se pod odgovorom pokaže zeleno okence <b>NOV DOKAZ V BELEŽKI</b>, dokaz pa se zapiše v beležko na desni.</p>
+<figure><img src="slike/03-odgovor-in-dokaz.png" alt=""><figcaption>Slika 3: Osumljenec odgovori, nov dokaz se zapiše v beležko. (Odgovori AI so vsakič nekoliko drugačni.)</figcaption></figure>
+<div class="okvir"><b>Nasvet:</b> sprašujte konkretno: kdaj, kje, koga je videl. Osumljenci dejstva povedo šele, ko jih vprašate o pravi stvari.</div>
+
+<h3>Korak 4: pokažite dokaz</h3>
+<p>Izberite drugega osumljenca. Pri vsakem dokazu v beležki je gumb <b>Pokaži izbranemu</b>. Če osebi pokažete vse dokaze, ki jo izdajo, prizna svojo skrivnost in morda razkrije nov dokaz.</p>
+<figure><img src="slike/04-pokazi-dokaz.png" alt=""><figcaption>Slika 4: Izbrana je druga oseba. Z gumbom »Pokaži izbranemu« ji pokažete dokaz iz beležke.</figcaption></figure>
+
+<h3>Korak 5: obtožite krivca</h3>
+<p>Ko ste prepričani, kliknite rdeči gumb <b>Obtoži</b> in izberite osebo. <b>Imate samo en poskus.</b> Če si premislite, kliknite <b>Prekliči</b>.</p>
+<figure><img src="slike/05-obtozba.png" alt=""><figcaption>Slika 5: Izbira krivca.</figcaption></figure>
+
+<h3>Korak 6: razplet</h3>
+<p>Igra pokaže, ali ste imeli prav, kdo je bil v resnici kriv in kako se je vse zgodilo. Izveste tudi, koliko ključnih dokazov ste našli. Z gumbom <b>Nov primer</b> začnete znova.</p>
+<figure><img src="slike/06-rezultat.png" alt=""><figcaption>Slika 6: Razplet po obtožbi.</figcaption></figure>
+
+<!-- 6. POGOSTE TEŽAVE -->
+<h2>5. Pogoste težave in rešitve</h2>
+<table>
+  <tr><th style="width:38%">Težava</th><th>Rešitev</th></tr>
+  <tr><td>Pod naslovom je <b>rdeč trak »AI ni povezan«</b>, osumljenci ne odgovarjajo.</td><td>Igra nima ključa za AI. Če igrate na spletu, obvestite skrbnika igre. Če igra teče na vašem računalniku, preverite, ali v mapi obstaja datoteka <code>.env</code> (ne <code>.env.example</code>) in ali je v njej pravi ključ. Nato igro ponovno zaženite.</td></tr>
+  <tr><td>Sporočilo <b>»Ni povezave z AI storitvijo«</b>.</td><td>Preverite internetno povezavo (ali se odpre katerakoli druga spletna stran). Nato vprašanje pošljite znova. Igra med tem ne izgubi beležke.</td></tr>
+  <tr><td>Sporočilo <b>»Dnevna omejitev brezplačnega AI paketa je porabljena«</b> ali <b>»Preveč vprašanj naenkrat«</b>.</td><td>Brezplačni paket AI ima omejeno število vprašanj na dan. Počakajte minuto in poskusite znova. Če ne pomaga, poskusite naslednji dan ali prosite skrbnika za drug ključ.</td></tr>
+  <tr><td>Osumljenec <b>»predolgo razmišlja«</b> ali se odgovor ne prikaže.</td><td>AI je trenutno preobremenjen. Počakajte nekaj sekund in vprašanje pošljite znova.</td></tr>
+  <tr><td><b>Nov primer</b> se nalaga zelo dolgo ali se pokaže »Igrate klasični primer«.</td><td>AI pripravlja nov primer do ene minute. Če mu ne uspe, igra samodejno začne klasični primer, ki ga lahko normalno igrate.</td></tr>
+  <tr><td>Sporočilo <b>»Igra ne obstaja več«</b>.</td><td>Strežnik se je med igro ponovno zagnal. Kliknite <b>Nov primer</b> ali <b>Klasični primer</b>.</td></tr>
+  <tr><td>Spletna stran se <b>ne odpre</b> ali se nalaga zelo dolgo.</td><td>Brezplačni strežnik po daljšem mirovanju »zaspi«. Počakajte do ene minute in osvežite stran (<kbd>F5</kbd>).</td></tr>
+  <tr><td>Ukaz <code>python</code> ali <code>pip</code> ni prepoznan (zagon na svojem računalniku).</td><td>Python ni nameščen ali ni bil dodan v PATH. Ponovno zaženite namestitev Pythona in obkljukajte <b>Add Python to PATH</b>.</td></tr>
+  <tr><td>Gumb <b>Vprašaj</b> je siv.</td><td>Najprej na levi izberite osumljenca. Med čakanjem na odgovor je gumb prav tako siv.</td></tr>
+</table>
+<figure><img src="slike/07-napaka-ni-kljuca.png" alt=""><figcaption>Slika 7: Primer prijaznega sporočila o napaki: ključ za AI ni nastavljen. Igra ne pade.</figcaption></figure>
+
+<!-- 7. OMEJITVE IN VARNA UPORABA -->
+<h2>6. Omejitve in varna uporaba</h2>
+<h3>Kdaj se AI lahko zmoti</h3>
+<ul>
+  <li>AI si včasih <b>kaj izmisli</b>: uro, osebo ali dogodek, ki ga v zgodbi ni. Pravi dokazi so samo tisti, ki se zapišejo v <b>beležko</b>. Beležko vodi program, ne AI, zato je zanesljiva.</li>
+  <li>AI lahko <b>odgovori nenavadno, preveč na kratko ali v slabši slovenščini</b>. Vprašanje postavite drugače.</li>
+  <li>Primer, ki ga izmisli AI (<b>Nov primer</b>), je lahko manj logičen kot klasični. Program preveri, da je rešljiv, ne more pa preveriti, ali je zgodba povsem smiselna.</li>
+  <li>Osumljenci so <b>izmišljene osebe</b>. Igra ni vir resničnih podatkov.</li>
+</ul>
+<h3>Kateri podatki se pošiljajo in kam</h3>
+<ul>
+  <li>Vsako vaše vprašanje skupaj z opisom vloge osumljenca se pošlje AI storitvi <b>Google Gemini</b> (podjetje Google, strežniki v oblaku).</li>
+  <li>Igra pred pošiljanjem samodejno odstrani <b>e-poštne naslove, telefonske številke in EMŠO</b>. Kljub temu <b>v igro ne vpisujte osebnih podatkov</b> (imen, naslovov, podatkov o sošolcih).</li>
+  <li>Igra <b>ne snema glasu in slik</b> in ne zahteva prijave.</li>
+  <li>Pogovori se hranijo samo v pomnilniku strežnika, dokler igra teče. Na disk se ne shranjujejo in se izbrišejo ob ponovnem zagonu.</li>
+</ul>
+<div class="okvir">Opozorilo, da se AI lahko moti, je ves čas napisano na vrhu zaslona.</div>
+
+<!-- 8. KONTAKT -->
+<h2>7. Kontakt in avtorji</h2>
+<table>
+  <tr><th>Ime</th><th>Vloga v projektu</th></tr>
+  <tr><td>Nace Gantar</td><td>razvijalec AI rešitve</td></tr>
+  <tr><td>Nejc Košenina</td><td>razvijalec vmesnika</td></tr>
+  <tr><td>Žiga Korez</td><td>skrbnik dokumentacije in testiranja</td></tr>
+  <tr><td>prof. Matic Holobar</td><td>mentor</td></tr>
+</table>
+<p><b>Napako ali predlog</b> sporočite na enega od teh načinov:</p>
+<ul>
+  <li>na GitHubu: <code>github.com/nejckosenina58-ux/kdo-je-kriv</code> → zavihek <b>Issues</b> → <b>New issue</b>,</li>
+  <li>osebno avtorjem ali mentorju v šoli.</li>
+</ul>
+<p>Projekt je nastal kot šolski projekt v šolskem letu 2026/27. Koda je prosto dostopna (javna domena, glejte datoteko <code>LICENSE</code>).</p>
+
+</body>
+</html>
