@@ -49,10 +49,13 @@ def nova_igra():
         try:
             zgodba = ustvari_primer()
         except AINapaka as e:
-            opozorilo = f"Novega primera ni bilo mogoče ustvariti ({e}) Igrate klasični primer."
+            app.logger.warning("Nov primer ni uspel: %s", e)
+            opozorilo = ("AI tokrat ni uspel sestaviti novega primera, zato igrate klasični primer "
+                         "»Izginula ovojnica«. Za nov poskus kliknite »Nov primer«.")
         except Exception:
             app.logger.exception("Napaka pri ustvarjanju primera")
-            opozorilo = "Novega primera ni bilo mogoče ustvariti. Igrate klasični primer."
+            opozorilo = ("AI tokrat ni uspel sestaviti novega primera, zato igrate klasični primer "
+                         "»Izginula ovojnica«. Za nov poskus kliknite »Nov primer«.")
     igra = Igra(zgodba)
     IGRE[igra.id] = igra
     return jsonify(
@@ -61,7 +64,10 @@ def nova_igra():
         opozorilo=opozorilo,
         naslov=igra.primer["naslov"],
         uvod=igra.primer["uvod"],
-        osumljenci=[{"id": k, "ime": o["ime"], "vloga": o["vloga"]}
+        dogodek=igra.primer["dogodek"],
+        kraj=igra.primer["kraj"],
+        osumljenci=[{"id": k, "ime": o["ime"], "vloga": o["vloga"],
+                     "spol": o.get("spol", "m"), "starost": o.get("starost", 35)}
                     for k, o in igra.osumljenci.items()],
     )
 

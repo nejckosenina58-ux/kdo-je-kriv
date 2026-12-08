@@ -10,10 +10,14 @@ Celoten primer (tudi krivec) ostane samo na strežniku. Vsak osumljenec v pogovo
 import json
 import logging
 import random
+import time
 
 from .ai import AINapaka, klic_json
 
 log = logging.getLogger(__name__)
+
+# Največ sekund za ustvarjanje novega primera (vsi poskusi skupaj). Nato se igra klasični primer.
+SKUPNA_OMEJITEV = 150
 
 # Naključni izhodišči, da je vsak primer drugačen.
 KRAJI = [
@@ -49,11 +53,12 @@ _OSUMLJENEC = {
     "type": "object",
     "properties": {
         "id": {"type": "string"}, "ime": {"type": "string"}, "vloga": {"type": "string"},
+        "spol": {"type": "string", "enum": ["m", "z"]}, "starost": {"type": "integer"},
         "znacaj": {"type": "string"}, "alibi": {"type": "string"},
         "dejstva": {"type": "array", "items": _DEJSTVO},
         "skrivnost": _SKRIVNOST,
     },
-    "required": ["id", "ime", "vloga", "znacaj", "alibi", "dejstva", "skrivnost"],
+    "required": ["id", "ime", "vloga", "spol", "starost", "znacaj", "alibi", "dejstva", "skrivnost"],
     "additionalProperties": False,
 }
 SHEMA_PRIMERA = {
@@ -78,6 +83,7 @@ VSEBINA:
 - Primerno za šolo: kraja, poškodba, prevara, izginotje predmeta. Brez umora, nasilja, drog in spolnosti.
 - Konkretne ure (npr. 18.20), prostori in predmeti, da lahko detektiv sklepa.
 - Vsak osumljenec ima jasen značaj in način govora.
+- Za vsakega osumljenca navedi "spol" ("m" ali "z") in približno "starost" v letih (za portret).
 
 ZGRADBA (OBVEZNO – koda jo preveri):
 - Natanko 4 osumljenci z id "o1", "o2", "o3", "o4". "krivec" je id enega od njih.
@@ -120,60 +126,90 @@ def _preveri(p: dict) -> dict:
     if not 6 <= len(namigi) <= 12:
         raise ValueError(f"število namigov je {len(namigi)}, mora biti 8 do 10")
 
-    osumljenci, lastnik = {}, {}
-    for o in p.get("osumljenci", []):
+    surovi = p.get("osumljenci", [])
+    krivec = str(p["krivec"]).strip().lower()
+
+    # 1. Osnovni podatki osumljencev.
+    osumljenci = {}
+    for o in surovi:
         oid = str(o["id"]).strip().lower()
         if oid in osumljenci:
             raise ValueError(f"osumljenec {oid} je podvojen")
         for polje in ("ime", "vloga", "znacaj", "alibi"):
             if not str(o[polje]).strip():
                 raise ValueError(f"osumljenec {oid} nima polja {polje}")
-        dejstva = {}
-        for d in o["dejstva"]:
-            nid = str(d["namig"]).strip().upper()
-            if nid not in namigi:
-                raise ValueError(f"{oid} ima dejstvo z neobstoječim namigom {nid}")
-            if nid in lastnik:
-                raise ValueError(f"namig {nid} ima dva lastnika ({lastnik[nid]} in {oid})")
-            lastnik[nid] = oid
-            dejstva[nid] = str(d["besedilo"]).strip()
         s = o["skrivnost"]
-        nov = str(s["nov_namig"]).strip().upper() or None
-        if nov:
-            if nov not in namigi:
-                raise ValueError(f"skrivnost osebe {oid} razkrije neobstoječ namig {nov}")
-            if nov in lastnik:
-                raise ValueError(f"namig {nov} ima dva lastnika ({lastnik[nov]} in {oid})")
-            lastnik[nov] = oid
-        odklene = sorted({str(n).strip().upper() for n in s["odklene"]})
-        if not odklene:
-            raise ValueError(f"skrivnosti osebe {oid} ni mogoče odkleniti (prazen 'odklene')")
+        spol = str(o.get("spol", "")).strip().lower()
+        try:
+            starost = int(o.get("starost") or 0)
+        except (TypeError, ValueError):
+            starost = 0
         osumljenci[oid] = {
             "ime": str(o["ime"]).strip(), "vloga": str(o["vloga"]).strip(),
             "znacaj": str(o["znacaj"]).strip(), "alibi": str(o["alibi"]).strip(),
-            "dejstva": dejstva,
-            "skrivnosti": [{"namig_prikrivanja": str(s["namig_prikrivanja"]).strip(), "odklene": odklene,
-                            "resnica": str(s["resnica"]).strip(), "nov_namig": nov}],
+            "spol": "z" if spol.startswith(("z", "ž", "f")) else "m", "starost": starost or 35,
+            "dejstva": {},
+            "skrivnosti": [{"namig_prikrivanja": str(s["namig_prikrivanja"]).strip(),
+                            "odklene": sorted({str(n).strip().upper() for n in s["odklene"]}),
+                            "resnica": str(s["resnica"]).strip(),
+                            "nov_namig": str(s["nov_namig"]).strip().upper() or None}],
+            "_dejstva": o["dejstva"],
         }
     if len(osumljenci) != 4:
         raise ValueError(f"število osumljencev je {len(osumljenci)}, mora biti 4")
+    if krivec not in osumljenci:
+        raise ValueError(f"krivec '{krivec}' ni med osumljenci")
 
-    # Namig brez lastnika, ki ga nihče ne potrebuje, preprosto odstranimo.
+    # 2. Vsak namig ima natanko enega lastnika. Manjše napake AI popravimo sami, namesto da
+    #    zavržemo cel primer: priznanje (nov_namig) ima prednost pred prosto povedanim dejstvom,
+    #    krivčevo priznanje pred priznanji drugih, podvojena dejstva pa odstranimo.
+    lastnik = {}
+    vrstni_red = [krivec] + [k for k in osumljenci if k != krivec]
+    for oid in vrstni_red:
+        s = osumljenci[oid]["skrivnosti"][0]
+        nov = s["nov_namig"]
+        if nov and nov not in namigi:
+            raise ValueError(f"skrivnost osebe {oid} razkrije neobstoječ namig {nov}")
+        if nov and nov in lastnik:
+            log.info("Popravek: %s ne razkrije več %s (ima ga že %s)", oid, nov, lastnik[nov])
+            s["nov_namig"] = None
+        elif nov:
+            lastnik[nov] = oid
+    trditve: dict[str, list[tuple[str, str]]] = {}      # namig -> [(oseba, besedilo)]
+    for oid, o in osumljenci.items():
+        for d in o.pop("_dejstva"):
+            nid = str(d["namig"]).strip().upper()
+            if nid not in namigi:
+                raise ValueError(f"{oid} ima dejstvo z neobstoječim namigom {nid}")
+            trditve.setdefault(nid, []).append((oid, str(d["besedilo"]).strip()))
+    for nid, kandidati in trditve.items():
+        if nid in lastnik:
+            log.info("Popravek: dejstvo %s odstranjeno (je priznanje osebe %s)", nid, lastnik[nid])
+            continue
+        # če ga trdi več oseb, dobi namig tista, ki ga ne potrebuje za lastno skrivnost
+        kandidati.sort(key=lambda k: nid in osumljenci[k[0]]["skrivnosti"][0]["odklene"])
+        oid, besedilo = kandidati[0]
+        lastnik[nid] = oid
+        osumljenci[oid]["dejstva"][nid] = besedilo
+
+    # 3. Namig brez lastnika, ki ga nihče ne potrebuje, preprosto odstranimo.
     potrebni = {n for o in osumljenci.values() for n in o["skrivnosti"][0]["odklene"]}
     for n in set(namigi) - set(lastnik):
         if n in potrebni:
             raise ValueError(f"namig {n} nima lastnika, a ga potrebuje skrivnost; dodaj ga nekomu")
         del namigi[n]
     for oid, o in osumljenci.items():
-        for n in o["skrivnosti"][0]["odklene"]:
+        s = o["skrivnosti"][0]
+        for n in s["odklene"]:
             if n not in namigi:
                 raise ValueError(f"skrivnost osebe {oid} zahteva neobstoječ namig {n}")
-            if lastnik[n] == oid:
-                raise ValueError(f"skrivnost osebe {oid} zahteva namig {n}, ki ga ima sam")
+        # namig, ki ga ima oseba sama, ne more odkleniti njene skrivnosti -> odstranimo ga
+        lastni = [n for n in s["odklene"] if lastnik[n] == oid]
+        if lastni and len(s["odklene"]) > len(lastni):
+            s["odklene"] = [n for n in s["odklene"] if lastnik[n] != oid]
+        elif lastni:
+            raise ValueError(f"skrivnost osebe {oid} zahteva namig {lastni[0]}, ki ga ima sam")
 
-    krivec = str(p["krivec"]).strip().lower()
-    if krivec not in osumljenci:
-        raise ValueError(f"krivec '{krivec}' ni med osumljenci")
     ks = osumljenci[krivec]["skrivnosti"][0]
     if not ks["nov_namig"]:
         raise ValueError("krivčeva skrivnost mora imeti 'nov_namig' s priznanjem")
@@ -212,10 +248,14 @@ def ustvari_primer(poskusov: int = 3) -> dict:
                   f"Izmisli nov primer. Kraj: {kraj}. Kaj se je zgodilo: {dogodek}. "
                   f"Naključna številka za navdih: {random.randint(1000, 9999)}."}]
     zadnja_napaka = "neznana napaka"
+    rok = time.time() + SKUPNA_OMEJITEV
     for poskus in range(1, poskusov + 1):
+        preostanek = rok - time.time()
+        if preostanek < 20:
+            break
         surovo = klic_json(NAVODILA, sporocila, SHEMA_PRIMERA, ime_sheme="detektivski_primer",
                            kdo="Pisatelj primera", max_tokens=16000, napor="low",
-                           casovna_omejitev=90)
+                           casovna_omejitev=min(90, preostanek))
         try:
             return _preveri(json.loads(surovo))
         except (json.JSONDecodeError, KeyError, TypeError, AttributeError) as e:

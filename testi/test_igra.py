@@ -15,6 +15,7 @@ import pytest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import app as aplikacija  # noqa: E402  (najprej: app naloži .env, fiksture nato ključe odstranijo)
 from igra import ai, generator  # noqa: E402
 from igra.ai import AINapaka, odstrani_osebne_podatke  # noqa: E402
 from igra.prompti import sestavi_navodila  # noqa: E402
@@ -49,7 +50,6 @@ def lazen_ai(monkeypatch):
 
 @pytest.fixture
 def odjemalec():
-    import app as aplikacija
     aplikacija.app.config["TESTING"] = True
     return aplikacija.app.test_client()
 
@@ -162,11 +162,28 @@ def test_generator_zavrne_neresljiv_primer():
         generator._preveri(p)
 
 
-def test_generator_zavrne_namig_z_dvema_lastnikoma():
+def test_generator_popravi_namig_z_dvema_lastnikoma():
     p = veljaven_ai_primer()
     p["osumljenci"][0]["dejstva"].append({"namig": "N3", "besedilo": "tudi Bojan ve za N3"})
-    with pytest.raises(ValueError, match="dva lastnika"):
-        generator._preveri(p)
+    rez = generator._preveri(p)
+    lastniki = [k for k, o in rez["osumljenci"].items() if "N3" in o["dejstva"]]
+    assert len(lastniki) == 1                                   # podvojeno dejstvo je odstranjeno
+
+
+def test_generator_popravi_namig_dejstvo_in_priznanje_iste_osebe():
+    """Napaka s slike: »namig N8 ima dva lastnika (o1 in o1)«."""
+    p = veljaven_ai_primer()
+    p["osumljenci"][2]["dejstva"].append({"namig": "N5", "besedilo": "knjižnica je bila zaprta"})  # N5 je Timovo priznanje
+    rez = generator._preveri(p)
+    assert "N5" not in rez["osumljenci"]["tim"]["dejstva"]
+    assert rez["osumljenci"]["tim"]["skrivnosti"][0]["nov_namig"] == "N5"
+
+
+def test_generator_spol_in_starost():
+    p = veljaven_ai_primer()
+    p["osumljenci"][3]["spol"], p["osumljenci"][3]["starost"] = "z", 44
+    o = generator._preveri(p)["osumljenci"]["vesna"]
+    assert o["spol"] == "z" and o["starost"] == 44
 
 
 def test_generator_ob_napaki_ai_popravi(monkeypatch):
@@ -243,11 +260,11 @@ def test_api_pokazi_samo_dokaz_iz_belezke(lazen_ai, odjemalec):
 
 
 def test_api_neuspel_nov_primer_igra_klasicnega(lazen_ai, odjemalec, monkeypatch):
-    import app as aplikacija
     monkeypatch.setattr(aplikacija, "ustvari_primer",
                         lambda: (_ for _ in ()).throw(AINapaka("AI ni uspel sestaviti primera.")))
     d = odjemalec.post("/api/nova-igra", json={}).get_json()
     assert d["naslov"] == "Izginula ovojnica" and "klasični primer" in d["opozorilo"]
+    assert "ni uspel" in d["opozorilo"] and "(" not in d["opozorilo"]   # brez tehničnih podrobnosti
 
 
 def test_api_po_obtozbi_igra_konec(brez_kljuca, odjemalec):

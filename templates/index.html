@@ -46,6 +46,26 @@
   dialog::backdrop { background:rgba(0,0,0,.6); }
   .tipkam { color:var(--muted); font-style:italic; }
   #aiTrak { display:none; background:#3a2420; color:#f3c2b6; font:13px system-ui, sans-serif; padding:8px 20px; border-bottom:1px solid var(--line); }
+  /* opis primera */
+  #zadeva { display:none; background:#2b2820; border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:8px;
+            padding:8px 12px; margin-bottom:10px; font:14px system-ui, sans-serif; color:var(--muted); cursor:pointer; }
+  #zadeva b { color:var(--text); }
+  #zadeva:hover { background:#322e25; }
+  .oseba.primer .ikona { background:#3a372f; font-size:18px; }
+  .locilo { border-top:1px solid var(--line); margin:8px 0; }
+  .opis { align-self:stretch; background:#2b2820; border:1px solid var(--line); border-radius:10px; padding:14px 18px; }
+  .opis h3 { margin:0 0 8px; color:var(--accent); }
+  .opis ol { margin:6px 0 0; padding-left:20px; font:14px/1.6 system-ui, sans-serif; color:var(--muted); }
+  .opis .osebe { display:flex; gap:14px; flex-wrap:wrap; margin-top:12px; }
+  .opis .osebe div { display:flex; gap:8px; align-items:center; font:13px system-ui, sans-serif; cursor:pointer; }
+  /* portreti */
+  .portret { flex:none; border-radius:50%; overflow:hidden; display:block; }
+  .glava { display:flex; gap:12px; align-items:center; margin-bottom:10px; }
+  .glava h2 { margin:0; }
+  .glava small { display:block; color:var(--muted); font:13px system-ui, sans-serif; }
+  .vrsta { display:flex; gap:8px; align-items:flex-end; align-self:flex-start; max-width:85%; }
+  .vrsta .msg { max-width:100%; }
+  .msg.info { align-self:center; background:#2b2820; border:1px solid var(--line); color:var(--muted); font:14px system-ui, sans-serif; }
   @media (max-width: 900px) { main { grid-template-columns:1fr; height:auto; } #pogovor { min-height:60vh; } }
 </style>
 </head>
@@ -64,7 +84,8 @@
     <div id="osumljenci"></div>
   </section>
   <section id="pogovor">
-    <h2 id="naslovPogovora">Primer</h2>
+    <div class="glava"><span id="glavaPortret"></span><div><h2 id="naslovPogovora">Primer</h2><small id="glavaVloga"></small></div></div>
+    <div id="zadeva" title="Kliknite za celoten opis primera"></div>
     <div id="sporocila"></div>
     <form id="obrazec">
       <input id="vnos" placeholder="Izberite osumljenca levo …" maxlength="500" disabled autocomplete="off">
@@ -108,22 +129,86 @@ function dodaj(oseba, vrsta, besedilo) {
 
 function izrisiPogovor() {
   const el = $("#sporocila"); el.innerHTML = "";
+  const o = osumljenci.find(x => x.id === izbran);
   for (const m of pogovori[izbran] || []) {
     const d = document.createElement("div");
-    d.className = "msg " + m.vrsta; d.textContent = m.besedilo; el.appendChild(d);
+    d.className = "msg " + m.vrsta; d.textContent = m.besedilo;
+    if (m.vrsta === "ona" && o) {
+      const v = document.createElement("div"); v.className = "vrsta";
+      v.innerHTML = portret(o, 34); v.appendChild(d); el.appendChild(v);
+    } else el.appendChild(d);
   }
   el.scrollTop = el.scrollHeight;
 }
 
 const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const inicialke = ime => ime.split(" ").map(d => d[0]).join("");
+let primer = null;   // {naslov, uvod, dogodek, kraj}
+
+// --- portret osumljenca: risba SVG, vedno enaka za isto ime (ni zunanjih slik) ----------
+function hashIme(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+function portret(o, vel = 38) {
+  let h = hashIme(o.ime + o.vloga);
+  const izberi = arr => { const v = arr[h % arr.length]; h = Math.floor(h / arr.length) + 7919; return v; };
+  const vloga = (o.vloga || "").toLowerCase(), starost = o.starost || 35, z = o.spol === "z";
+  const koza = izberi(["#f1c9a5", "#e8b48f", "#f5d0b5", "#d9a07a", "#eec1a0", "#c98d68"]);
+  const senca = "rgba(0,0,0,.12)";
+  let lasje = izberi(["#2b1d14", "#4a3020", "#6b4428", "#8a5a33", "#b5874f", "#d4b06a", "#7a3b1e", "#1c1c1c"]);
+  if (starost >= 60) lasje = izberi(["#d8d8d8", "#bfbfbf", "#e9e5dc"]);
+  else if (starost >= 50) lasje = izberi(["#8e8a84", "#6f6a63", lasje]);
+  const ozadje = izberi(["#3b4a5a", "#4a3b5a", "#3b5a4a", "#5a4a3b", "#4f5a3b", "#5a3b45"]);
+  let obleka = izberi(["#7a4b3a", "#33557a", "#5b7a3a", "#7a6a3a", "#5a3b7a", "#3a6a6a", "#8a3b3b"]);
+  if (/profesor|učitelj|ravnatelj|direktor|trener/.test(vloga)) obleka = "#2f3540";
+  if (/hišnik|vzdrž|delav|mehanik|čistil|vratar/.test(vloga)) obleka = "#3c5f8a";
+  if (/kuhar|zdravn|medicin/.test(vloga)) obleka = "#e6e6e6";
+  const ocala = /profesor|knjižni|učitelj|znanstv|ravnatelj/.test(vloga) || izberi([0, 0, 0, 1]);
+  const brada = !z && starost > 22 && izberi([0, 0, 1, 1, 2]);
+  const plesast = !z && starost >= 50 && izberi([0, 1]);
+  const dolgi = z && izberi([1, 1, 1, 0]);
+  const cop = izberi([0, 1]);
+  const oci = izberi(["#3b2a1a", "#2d4a6a", "#3e5a2e", "#222"]);
+  let s = `<svg class="portret" width="${vel}" height="${vel}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.ime)}">`;
+  s += `<rect width="100" height="100" fill="${ozadje}"/>`;
+  if (z && dolgi) s += `<path d="M23 52 Q20 16 50 15 Q80 16 77 52 L80 86 Q66 80 62 64 L38 64 Q34 80 20 86 Z" fill="${lasje}"/>`;
+  if (z && !dolgi && cop) s += `<circle cx="50" cy="16" r="10" fill="${lasje}"/>`;
+  s += `<path d="M12 100 Q14 74 50 71 Q86 74 88 100 Z" fill="${obleka}"/>`;
+  if (/profesor|učitelj|ravnatelj|direktor/.test(vloga)) s += `<path d="M42 72 L50 86 L58 72 Z" fill="#f0f0f0"/>`;
+  if (/dijak|študent/.test(vloga)) s += `<path d="M36 73 Q50 84 64 73" stroke="rgba(255,255,255,.35)" stroke-width="3" fill="none"/>`;
+  s += `<rect x="42" y="58" width="16" height="16" rx="5" fill="${koza}"/><rect x="42" y="64" width="16" height="6" fill="${senca}"/>`;
+  s += `<circle cx="30" cy="47" r="4.5" fill="${koza}"/><circle cx="70" cy="47" r="4.5" fill="${koza}"/>`;
+  s += `<ellipse cx="50" cy="45" rx="20" ry="24" fill="${koza}"/>`;
+  if (brada === 2) s += `<path d="M30 48 Q31 72 50 72 Q69 72 70 48 Q66 63 50 64 Q34 63 30 48Z" fill="${lasje}"/>`;
+  if (brada) s += `<path d="M42 58 Q50 54 58 58 Q50 57 42 58Z" fill="${lasje}" stroke="${lasje}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  if (plesast) s += `<path d="M30 46 Q29 34 34 30 L35 42Z M70 46 Q71 34 66 30 L65 42Z" fill="${lasje}"/>`;
+  else if (z) s += `<path d="M28 46 Q26 18 50 18 Q74 18 72 46 Q66 30 54 29 Q42 33 28 46Z" fill="${lasje}"/>`;
+  else s += `<path d="M29 42 Q27 17 50 17 Q73 17 71 42 Q68 29 56 28 Q42 27 29 42Z" fill="${lasje}"/>`;
+  const obrv = starost >= 55 ? "#9a948c" : lasje;
+  s += `<path d="M37 37 Q42 34 47 37 M53 37 Q58 34 63 37" stroke="${obrv}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+  s += `<ellipse cx="42" cy="44" rx="3" ry="2.4" fill="#fff"/><ellipse cx="58" cy="44" rx="3" ry="2.4" fill="#fff"/>`;
+  s += `<circle cx="42" cy="44" r="1.7" fill="${oci}"/><circle cx="58" cy="44" r="1.7" fill="${oci}"/>`;
+  if (z) s += `<path d="M38.5 42 L37 41 M61.5 42 L63 41" stroke="#222" stroke-width="1"/>`;
+  if (ocala) s += `<g stroke="#222" stroke-width="1.6" fill="rgba(255,255,255,.12)"><circle cx="42" cy="44" r="6"/><circle cx="58" cy="44" r="6"/><path d="M48 44 L52 44 M36 43 L31 41 M64 43 L69 41"/></g>`;
+  s += `<path d="M50 46 Q47 53 50.5 54" stroke="rgba(0,0,0,.25)" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M44 59.5 Q50 ${z ? 63 : 62} 56 59.5" stroke="${z ? "#b0505a" : "#8a4a3a"}" stroke-width="${z ? 2.4 : 1.8}" fill="none" stroke-linecap="round"/>`;
+  if (z) s += `<circle cx="37" cy="53" r="3.5" fill="rgba(230,120,120,.18)"/><circle cx="63" cy="53" r="3.5" fill="rgba(230,120,120,.18)"/>`;
+  if (starost >= 50) s += `<path d="M42 30 Q50 28 58 30 M35 49 L33 51 M65 49 L67 51" stroke="rgba(0,0,0,.15)" stroke-width="1" fill="none"/>`;
+  return s + "</svg>";
+}
 
 function izrisiOsumljence() {
   $("#osumljenci").innerHTML = "";
+  if (primer) {
+    const p = document.createElement("div");
+    p.className = "oseba primer" + (izbran === null ? " izbrana" : "");
+    p.innerHTML = `<span class="ikona">📋</span><div>Opis primera<small>kaj raziskujete</small></div>`;
+    p.onclick = pokaziPrimer;
+    $("#osumljenci").appendChild(p);
+    const l = document.createElement("div"); l.className = "locilo"; $("#osumljenci").appendChild(l);
+  }
   for (const o of osumljenci) {
     const d = document.createElement("div");
     d.className = "oseba" + (o.id === izbran ? " izbrana" : "");
-    d.innerHTML = `<span class="ikona">${esc(inicialke(o.ime))}</span><div>${esc(o.ime)}<small>${esc(o.vloga)}</small></div>`;
+    d.innerHTML = `${portret(o, 42)}<div>${esc(o.ime)}<small>${esc(o.vloga)}</small></div>`;
     d.onclick = () => izberi(o.id);
     $("#osumljenci").appendChild(d);
   }
@@ -148,12 +233,46 @@ function izrisiBelezko() {
 function izberi(id) {
   izbran = id;
   const o = osumljenci.find(x => x.id === id);
-  $("#naslovPogovora").textContent = `Zaslišanje: ${o.ime} (${o.vloga})`;
+  $("#naslovPogovora").textContent = `Zaslišanje: ${o.ime}`;
+  $("#glavaVloga").textContent = o.vloga;
+  $("#glavaPortret").innerHTML = portret(o, 56);
+  pasZadeve(true);
   $("#vnos").disabled = $("#gPoslji").disabled = false;
   $("#vnos").placeholder = `Vprašajte ${o.ime.split(" ")[0]} …`;
   if (!pogovori[id]) dodaj(id, "sistem", `${o.ime} sede nasproti vas.`);
   izrisiOsumljence(); izrisiPogovor(); izrisiBelezko(); $("#vnos").focus();
 }
+
+function pasZadeve(viden) {
+  const z = $("#zadeva");
+  if (!primer || !viden) { z.style.display = "none"; return; }
+  z.innerHTML = `📋 <b>${esc(primer.naslov)}</b> – ${esc(primer.dogodek || "")} <u>Celoten opis</u>`;
+  z.style.display = "block";
+}
+
+function pokaziPrimer() {
+  izbran = null;
+  $("#naslovPogovora").textContent = primer.naslov;
+  $("#glavaVloga").textContent = primer.kraj ? "Kraj: " + primer.kraj : "";
+  $("#glavaPortret").innerHTML = "";
+  pasZadeve(false);
+  const el = $("#sporocila"); el.innerHTML = "";
+  const d = document.createElement("div"); d.className = "opis";
+  d.innerHTML = `<h3>Kaj raziskujete</h3><p style="margin:0">${esc(primer.uvod)}</p>
+    <h3 style="margin-top:14px">Kako igrate</h3>
+    <ol><li>Levo izberite osumljenca in mu postavite vprašanje.</li>
+        <li>Kar je pomembno, se zapiše v <b>beležko z dokazi</b> (desno).</li>
+        <li>Dokaz pokažite drugemu osumljencu z gumbom »Pokaži izbranemu«. Pravi dokazi pripravijo osebo do priznanja.</li>
+        <li>Ko ste prepričani, kliknite <b>Obtoži</b>. Imate samo en poskus.</li>
+        <li>Ta opis je vedno na voljo pod »📋 Opis primera« levo zgoraj.</li></ol>
+    <div class="osebe">${osumljenci.map(o => `<div data-id="${esc(o.id)}">${portret(o, 34)}<span>${esc(o.ime)}<br><small>${esc(o.vloga)}</small></span></div>`).join("")}</div>`;
+  el.appendChild(d);
+  for (const opozorilo of sistemska) { const o = document.createElement("div"); o.className = "msg info"; o.textContent = opozorilo; el.appendChild(o); }
+  d.querySelectorAll(".osebe div").forEach(x => x.onclick = () => izberi(x.dataset.id));
+  zakleni(true); $("#vnos").placeholder = "Izberite osumljenca levo …";
+  izrisiOsumljence(); izrisiBelezko();
+}
+let sistemska = [];
 
 function zakleni(z) { $("#vnos").disabled = $("#gPoslji").disabled = z; }
 
@@ -214,9 +333,10 @@ async function novaIgra(klasicna = false) {
   $("#gNova").disabled = $("#gKlasicna").disabled = $("#gObtozi").disabled = true;
   $("#osumljenci").innerHTML = ""; $("#belezka").innerHTML = "";
   $("#naslovPogovora").textContent = "Nov primer";
+  primer = null; $("#zadeva").style.display = "none"; $("#glavaPortret").innerHTML = ""; $("#glavaVloga").textContent = "";
   $("#sporocila").innerHTML = '<div class="msg sistem tipkam">' + (klasicna
     ? "Nalagam klasični primer …"
-    : "AI piše nov primer (kraj, osumljenci, dokazi, krivec). To traja do ene minute …") + "</div>";
+    : "AI piše nov primer (kraj, osumljenci, dokazi, krivec). To lahko traja do dveh minut …") + "</div>";
   const r = await fetch("/api/nova-igra", { method: "POST", headers: {"Content-Type": "application/json"},
                                             body: JSON.stringify({ klasicna }) })
                   .then(x => x.json()).catch(() => null);
@@ -224,16 +344,14 @@ async function novaIgra(klasicna = false) {
   if (!r) { $("#sporocila").innerHTML = '<div class="msg napaka">Strežnik se ne odziva. Je igra zagnana?</div>'; return; }
   $("#aiTrak").style.display = r.ai ? "none" : "block";
   igra = r.igra; osumljenci = r.osumljenci; izbran = null; belezka = [];
+  primer = { naslov: r.naslov, uvod: r.uvod, dogodek: r.dogodek, kraj: r.kraj };
+  sistemska = r.opozorilo ? [r.opozorilo] : [];
   for (const k in pogovori) delete pogovori[k];
-  $("#naslovPogovora").textContent = r.naslov;
-  $("#sporocila").innerHTML = ""; const u = document.createElement("div");
-  u.className = "msg sistem"; u.style.fontSize = "16px"; u.textContent = r.uvod; $("#sporocila").appendChild(u);
-  if (r.opozorilo) { const o = document.createElement("div"); o.className = "msg napaka"; o.textContent = r.opozorilo; $("#sporocila").appendChild(o); }
-  zakleni(true); $("#vnos").placeholder = "Izberite osumljenca levo …";
-  izrisiOsumljence(); izrisiBelezko();
+  pokaziPrimer();
 }
 
 $("#obrazec").onsubmit = poslji;
+$("#zadeva").onclick = () => primer && pokaziPrimer();
 $("#gNova").onclick = () => { if (!igra || confirm("Začnem nov primer?")) novaIgra(false); };
 $("#gKlasicna").onclick = () => { if (!igra || confirm("Začnem klasični primer?")) novaIgra(true); };
 $("#gObtozi").onclick = () => igra && odpriObtozbo();

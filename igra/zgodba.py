@@ -48,6 +48,8 @@ NAMIGI = {
 OSUMLJENCI = {
     "bojan": {
         "ime": "Bojan Kralj",
+        "spol": "m",
+        "starost": 58,
         "vloga": "hišnik",
         "znacaj": "Godrnjav, a dobrosrčen. Govori po domače, rad se pritožuje nad mladino. "
                   "Ne mara, da ga kdo obtožuje lenobe.",
@@ -68,6 +70,8 @@ OSUMLJENCI = {
     },
     "mojca": {
         "ime": "Mojca Lenarčič",
+        "spol": "z",
+        "starost": 47,
         "vloga": "profesorica slovenščine",
         "znacaj": "Natančna, hitro užaljena, govori knjižno in malce vzvišeno. "
                   "Zelo ji je mar za svoj ugled.",
@@ -90,6 +94,8 @@ OSUMLJENCI = {
     },
     "tim": {
         "ime": "Tim Zupan",
+        "spol": "m",
+        "starost": 18,
         "vloga": "dijak 4.b",
         "znacaj": "Nervozen, govori hitro in uporablja mladinski sleng. Boji se, da bo kaznovan.",
         "alibi": "Bil si samo malo na hodniku, nič posebnega.",
@@ -111,6 +117,8 @@ OSUMLJENCI = {
     },
     "vesna": {
         "ime": "Vesna Hribar",
+        "spol": "z",
+        "starost": 44,
         "vloga": "knjižničarka",
         "znacaj": "Prijazna, mirna, materinska. Rada govori o knjigah in o svojem sinu. "
                   "Pod pritiskom postane kratka in se brani.",

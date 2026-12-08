@@ -182,9 +182,14 @@ def _openai_zdruzljiv(izbran, sistem, sporocila, shema, ime_sheme, kdo, max_toke
     vsi = [m.strip() for m in os.getenv(nast["model_env"], nast["model"]).split(",") if m.strip()]
     zdaj = time.time()
     modeli = [m for m in vsi if _PRESKOCI.get(m, 0) < zdaj] or vsi
-    odjemalec = _dobi_openai_odjemalca(izbran).with_options(timeout=omejitev)
+    # `omejitev` velja za VSE poskuse skupaj, da igralec ne čaka več minut, ko so modeli preobremenjeni.
+    rok = zdaj + omejitev
     for i, model in enumerate(modeli):
+        preostanek = rok - time.time()
+        if i > 0 and preostanek < 5:
+            raise AINapaka(f"{kdo} predolgo razmišlja (AI je preobremenjen). Poskusite znova čez nekaj trenutkov.")
         zadnji = i == len(modeli) - 1
+        odjemalec = _dobi_openai_odjemalca(izbran).with_options(timeout=max(preostanek, 5))
         try:
             odziv = odjemalec.chat.completions.create(
                 model=model,
