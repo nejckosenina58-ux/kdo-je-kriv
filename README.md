@@ -93,7 +93,7 @@ Vsaka napaka (časovna omejitev, ni povezave, napačen ključ, preveč zahtev, z
 ## Nov primer v vsaki igri
 Gumb **Nov primer** od AI zahteva nov primer (naključen kraj in dogodek iz `igra/generator.py`). AI vrne JSON po shemi `SHEMA_PRIMERA`, `_preveri()` pa ga preveri: 4 osumljenci, vsak namig ima enega lastnika, skrivnosti se odklepajo z namigi drugih oseb, krivčevo priznanje je dosegljivo (koda simulira igralca). Če primer ni veljaven, AI dobi razlog in ga popravi (do 3 poskusi). Če ne uspe, se igra klasični primer z opozorilom. Gumb **Klasični primer** ali `ZGODBA=privzeta` v `.env` vedno igra »Izginula ovojnica«.
 
-Manjše napake AI koda popravi sama, namesto da zavrže primer: če ima namig dva lastnika, ima priznanje prednost pred prosto povedanim dejstvom, podvojena dejstva pa se odstranijo. Ustvarjanje primera ima skupno časovno omejitev `SKUPNA_OMEJITEV` (150 s); nato se igra klasični primer. Tudi `AI_CASOVNA_OMEJITEV` velja za vse modele skupaj, ne za vsakega posebej.
+Manjše napake AI koda popravi sama, namesto da zavrže primer: če ima namig dva lastnika, ima priznanje prednost pred prosto povedanim dejstvom, podvojena dejstva pa se odstranijo. Ustvarjanje primera ni časovno omejeno: igra počaka, dokler AI ne odgovori (klasični primer se igra le, če AI vrne napako). `AI_CASOVNA_OMEJITEV` velja samo za odgovore osumljencev, in sicer za vse modele skupaj.
 
 Za portrete AI pri vsakem osumljencu navede še `spol` in `starost`. Vmesnik iz njih in iz imena nariše portret (SVG v `templates/index.html`, funkcija `portret()`), zato ne potrebuje zunanjih slik in je isti osumljenec vedno enak. Opis primera je ves čas dosegljiv pod »📋 Opis primera« in v pasu nad pogovorom.
 

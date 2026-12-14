@@ -10,14 +10,13 @@ Celoten primer (tudi krivec) ostane samo na strežniku. Vsak osumljenec v pogovo
 import json
 import logging
 import random
-import time
 
 from .ai import AINapaka, klic_json
 
 log = logging.getLogger(__name__)
 
-# Največ sekund za ustvarjanje novega primera (vsi poskusi skupaj). Nato se igra klasični primer.
-SKUPNA_OMEJITEV = 150
+# Ustvarjanje novega primera NI časovno omejeno: igra počaka, dokler AI ne odgovori.
+BREZ_OMEJITVE = float("inf")
 
 # Naključni izhodišči, da je vsak primer drugačen.
 KRAJI = [
@@ -248,14 +247,10 @@ def ustvari_primer(poskusov: int = 3) -> dict:
                   f"Izmisli nov primer. Kraj: {kraj}. Kaj se je zgodilo: {dogodek}. "
                   f"Naključna številka za navdih: {random.randint(1000, 9999)}."}]
     zadnja_napaka = "neznana napaka"
-    rok = time.time() + SKUPNA_OMEJITEV
     for poskus in range(1, poskusov + 1):
-        preostanek = rok - time.time()
-        if preostanek < 20:
-            break
         surovo = klic_json(NAVODILA, sporocila, SHEMA_PRIMERA, ime_sheme="detektivski_primer",
                            kdo="Pisatelj primera", max_tokens=16000, napor="low",
-                           casovna_omejitev=min(90, preostanek))
+                           casovna_omejitev=BREZ_OMEJITVE)
         try:
             return _preveri(json.loads(surovo))
         except (json.JSONDecodeError, KeyError, TypeError, AttributeError) as e:

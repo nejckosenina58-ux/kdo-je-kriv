@@ -336,7 +336,7 @@ async function novaIgra(klasicna = false) {
   primer = null; $("#zadeva").style.display = "none"; $("#glavaPortret").innerHTML = ""; $("#glavaVloga").textContent = "";
   $("#sporocila").innerHTML = '<div class="msg sistem tipkam">' + (klasicna
     ? "Nalagam klasični primer …"
-    : "AI piše nov primer (kraj, osumljenci, dokazi, krivec). To lahko traja do dveh minut …") + "</div>";
+    : "AI piše nov primer (kraj, osumljenci, dokazi, krivec). To lahko traja nekaj minut …") + "</div>";
   const r = await fetch("/api/nova-igra", { method: "POST", headers: {"Content-Type": "application/json"},
                                             body: JSON.stringify({ klasicna }) })
                   .then(x => x.json()).catch(() => null);

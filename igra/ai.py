@@ -189,7 +189,8 @@ def _openai_zdruzljiv(izbran, sistem, sporocila, shema, ime_sheme, kdo, max_toke
         if i > 0 and preostanek < 5:
             raise AINapaka(f"{kdo} predolgo razmišlja (AI je preobremenjen). Poskusite znova čez nekaj trenutkov.")
         zadnji = i == len(modeli) - 1
-        odjemalec = _dobi_openai_odjemalca(izbran).with_options(timeout=max(preostanek, 5))
+        cas = None if omejitev == float("inf") else max(preostanek, 5)   # None = brez časovne omejitve
+        odjemalec = _dobi_openai_odjemalca(izbran).with_options(timeout=cas)
         try:
             odziv = odjemalec.chat.completions.create(
                 model=model,
@@ -281,7 +282,7 @@ def _anthropic(sistem, sporocila, shema, kdo, max_tokens, napor, omejitev) -> st
         output_config={"effort": napor, "format": {"type": "json_schema", "schema": shema}},
     )
     try:
-        odjemalec = _dobi_odjemalca().with_options(timeout=omejitev)
+        odjemalec = _dobi_odjemalca().with_options(timeout=None if omejitev == float("inf") else omejitev)
         if model in MODELI_Z_NADOMESTNIM and os.getenv("AI_NADOMESTNI_MODEL", "1") == "1":
             odziv = odjemalec.beta.messages.create(
                 betas=["server-side-fallback-2026-07-01"], fallbacks="default", **parametri)
